@@ -55,3 +55,18 @@ export async function DELETE(req: Request) {
 
   return NextResponse.json({ success: true });
 }
+
+export async function PUT(req: NextRequest) {
+  const payload = await getUserFromCookie();
+  if (!payload)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { productId, quantity } = await req.json();
+
+  const cartItem = await prisma.cartItem.update({
+    where: { userId_productId: { userId: payload.userId, productId } },
+    data: { quantity: quantity },
+  });
+
+  return NextResponse.json(cartItem);
+}

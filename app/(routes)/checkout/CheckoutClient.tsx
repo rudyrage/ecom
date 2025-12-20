@@ -30,6 +30,8 @@ import {
   Shield,
   Star,
 } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import AuthGuard from "@/components/AuthGuard";
 
 interface CheckoutForm {
@@ -38,45 +40,20 @@ interface CheckoutForm {
   shippingEmail: string;
   shippingPhone: string;
   shippingAddress: string;
-  shippingAddress2: string;
   shippingCity: string;
   shippingState: string;
   shippingZip: string;
-  shippingCountry: string;
-  deliveryInstructions: string;
 
   // Billing Information
   billingName: string;
   billingAddress: string;
-  billingAddress2: string;
   billingCity: string;
   billingState: string;
   billingZip: string;
-  billingCountry: string;
   sameAsShipping: boolean;
 
-  // Payment Information
-  cardNumber: string;
-  expiryDate: string;
-  cvv: string;
-  cardName: string;
-
-  // Additional Information
-  giftMessage: string;
-  isGift: boolean;
-  marketingEmails: boolean;
-  smsUpdates: boolean;
-  deliveryDate: string;
-  deliveryTime: string;
-  alternatePhone: string;
-  companyName: string;
-  specialRequests: string;
-  giftWrap: boolean;
-  priorityShipping: boolean;
-  insuranceOption: boolean;
-  newsletterSubscription: boolean;
-  birthdayOffers: boolean;
-  birthdayDate: string;
+  // Payment - we'll handle this with state, but keeping it in form if needed or separate
+  paymentMethod: "esewa" | "khalti" | "cod";
 }
 
 function CheckoutContent() {
@@ -89,51 +66,24 @@ function CheckoutContent() {
     shippingEmail: user?.email || "",
     shippingPhone: "",
     shippingAddress: "",
-    shippingAddress2: "",
     shippingCity: "",
     shippingState: "",
     shippingZip: "",
-    shippingCountry: "US",
-    deliveryInstructions: "",
     billingName: "",
     billingAddress: "",
-    billingAddress2: "",
     billingCity: "",
     billingState: "",
     billingZip: "",
-    billingCountry: "US",
     sameAsShipping: true,
-    cardNumber: "",
-    expiryDate: "",
-    cvv: "",
-    cardName: "",
-    giftMessage: "",
-    isGift: false,
-    marketingEmails: false,
-    smsUpdates: false,
-    deliveryDate: "",
-    deliveryTime: "anytime",
-    alternatePhone: "",
-    companyName: "",
-    specialRequests: "",
-    giftWrap: false,
-    priorityShipping: false,
-    insuranceOption: false,
-    newsletterSubscription: false,
-    birthdayOffers: false,
-    birthdayDate: "",
+    paymentMethod: "esewa",
   });
 
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const subtotal = getTotalPrice();
-  const baseShipping = subtotal > 100 ? 0 : 9.99;
-  const priorityShippingCost = form.priorityShipping ? 15.99 : 0;
-  const giftWrapCost = form.giftWrap ? 4.99 : 0;
-  const insuranceCost = form.insuranceOption ? subtotal * 0.02 : 0;
-  const shipping =
-    baseShipping + priorityShippingCost + giftWrapCost + insuranceCost;
+  const baseShipping = subtotal > 100 ? 0 : 9.99; // Could adjust this rule later
+  const shipping = baseShipping;
   const tax = subtotal * 0.08;
   const total = subtotal + shipping + tax;
 
@@ -157,13 +107,46 @@ function CheckoutContent() {
       ...(checked && {
         billingName: prev.shippingName,
         billingAddress: prev.shippingAddress,
-        billingAddress2: prev.shippingAddress2,
         billingCity: prev.shippingCity,
         billingState: prev.shippingState,
         billingZip: prev.shippingZip,
-        billingCountry: prev.shippingCountry,
       }),
     }));
+  };
+
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+          );
+          const data = await response.json();
+          const address = data.address;
+
+          setForm((prev) => ({
+            ...prev,
+            shippingCity: address.city || address.town || address.village || "",
+            shippingState: address.state || "",
+            shippingZip: address.postcode || "",
+            // Ideally we'd map street too but it varies
+            shippingAddress: address.road ? `${address.road}` : prev.shippingAddress,
+          }));
+        } catch (error) {
+          console.error("Error fetching location:", error);
+          alert("Failed to fetch address details");
+        }
+      },
+      () => {
+        alert("Unable to retrieve your location");
+      }
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -172,6 +155,11 @@ function CheckoutContent() {
     setIsLoading(true);
 
     try {
+      // Create request payload
+      // If doing Payment Integration, we might not create order immediately 
+      // OR we create order then initiate payment.
+      // For now, let's create order as PENDING then redirect to payment.
+
       const orderData = {
         items: items.map((item) => ({
           productId: item.productId,
@@ -183,39 +171,28 @@ function CheckoutContent() {
           name: form.shippingName,
           email: form.shippingEmail,
           phone: form.shippingPhone,
-          alternatePhone: form.alternatePhone,
-          companyName: form.companyName,
           address: form.shippingAddress,
-          address2: form.shippingAddress2,
           city: form.shippingCity,
           state: form.shippingState,
           zip: form.shippingZip,
-          country: form.shippingCountry,
-          deliveryInstructions: form.deliveryInstructions,
+          country: "Nepal", // Enforced
         },
-        billingAddress: {
+        billingAddress: form.sameAsShipping ? {
+          name: form.shippingName,
+          address: form.shippingAddress,
+          city: form.shippingCity,
+          state: form.shippingState,
+          zip: form.shippingZip,
+          country: "Nepal",
+        } : {
           name: form.billingName,
           address: form.billingAddress,
-          address2: form.billingAddress2,
           city: form.billingCity,
           state: form.billingState,
           zip: form.billingZip,
-          country: form.billingCountry,
+          country: "Nepal",
         },
-        paymentMethod: "credit_card",
-        giftMessage: form.giftMessage,
-        isGift: form.isGift,
-        giftWrap: form.giftWrap,
-        priorityShipping: form.priorityShipping,
-        insuranceOption: form.insuranceOption,
-        marketingEmails: form.marketingEmails,
-        smsUpdates: form.smsUpdates,
-        newsletterSubscription: form.newsletterSubscription,
-        birthdayOffers: form.birthdayOffers,
-        birthdayDate: form.birthdayDate,
-        deliveryDate: form.deliveryDate,
-        deliveryTime: form.deliveryTime,
-        specialRequests: form.specialRequests,
+        paymentMethod: form.paymentMethod,
       };
 
       const response = await fetch("/api/orders", {
@@ -230,7 +207,73 @@ function CheckoutContent() {
         throw new Error(data.error || "Order creation failed");
       }
 
-      // Clear cart and redirect to success page
+      // If payment method is eSewa, initiate payment
+      if (form.paymentMethod === "esewa") {
+        try {
+          const paymentResponse = await fetch("/api/payment/esewa", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: data.orderId }),
+          });
+
+          const paymentData = await paymentResponse.json();
+
+          if (!paymentResponse.ok) {
+            throw new Error(paymentData.error || "Failed to initiate eSewa payment");
+          }
+
+          // Create and submit hidden form
+          const formElem = document.createElement("form");
+          formElem.action = paymentData.url;
+          formElem.method = "POST";
+          formElem.style.display = "none";
+
+          Object.entries(paymentData.paymentData).forEach(([key, value]) => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = value as string;
+            formElem.appendChild(input);
+          });
+
+          document.body.appendChild(formElem);
+          formElem.submit();
+          return; // Stop execution to allow redirect
+        } catch (paymentError: any) {
+          console.error("Payment initiation error:", paymentError);
+          throw new Error("Order created but payment initiation failed. Please check your orders.");
+        }
+      }
+
+      // If payment method is Khalti, initiate payment
+      if (form.paymentMethod === "khalti") {
+        try {
+          const paymentResponse = await fetch("/api/payment/khalti", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: data.orderId }),
+          });
+
+          const paymentData = await paymentResponse.json();
+
+          if (!paymentResponse.ok) {
+            throw new Error(paymentData.error || "Failed to initiate Khalti payment");
+          }
+
+          if (paymentData.url) {
+            window.location.href = paymentData.url;
+            return;
+          } else {
+            throw new Error("Invalid response from payment gateway");
+          }
+
+        } catch (paymentError: any) {
+          console.error("Khalti Initiation Error:", paymentError);
+          throw new Error("Order created but payment initiation failed. Please check your orders.");
+        }
+      }
+
+      // For COD or other methods, clear cart and redirect to success page
       clearCart();
       router.push(`/checkout/success?orderId=${data.orderId}`);
     } catch (err: any) {
@@ -335,56 +378,38 @@ function CheckoutContent() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Primary Phone *
-                      </label>
-                      <Input
-                        type="tel"
-                        value={form.shippingPhone}
-                        onChange={(e) =>
-                          handleInputChange("shippingPhone", e.target.value)
-                        }
-                        placeholder="+1 (555) 123-4567"
-                        className="h-12"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Alternate Phone
-                      </label>
-                      <Input
-                        type="tel"
-                        value={form.alternatePhone}
-                        onChange={(e) =>
-                          handleInputChange("alternatePhone", e.target.value)
-                        }
-                        placeholder="+1 (555) 987-6543"
-                        className="h-12"
-                      />
-                    </div>
-                  </div>
-
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Company Name (Optional)
+                      Primary Phone *
                     </label>
                     <Input
-                      value={form.companyName}
+                      type="tel"
+                      value={form.shippingPhone}
                       onChange={(e) =>
-                        handleInputChange("companyName", e.target.value)
+                        handleInputChange("shippingPhone", e.target.value)
                       }
-                      placeholder="Your Company Inc."
+                      placeholder="+1 (555) 123-4567"
                       className="h-12"
+                      required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Street Address *
-                    </label>
+                    <div className="flex justify-between items-center mb-2">
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Street Address *
+                      </label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={detectLocation}
+                        className="flex items-center gap-2 text-blue-600 border-blue-200 hover:bg-blue-50"
+                      >
+                        <MapPin className="h-4 w-4" />
+                        Detect Location
+                      </Button>
+                    </div>
                     <Input
                       value={form.shippingAddress}
                       onChange={(e) =>
@@ -393,20 +418,6 @@ function CheckoutContent() {
                       placeholder="123 Main Street"
                       className="h-12"
                       required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Address Line 2
-                    </label>
-                    <Input
-                      value={form.shippingAddress2}
-                      onChange={(e) =>
-                        handleInputChange("shippingAddress2", e.target.value)
-                      }
-                      placeholder="Apartment, suite, unit, building, floor, etc."
-                      className="h-12"
                     />
                   </div>
 
@@ -420,7 +431,7 @@ function CheckoutContent() {
                         onChange={(e) =>
                           handleInputChange("shippingCity", e.target.value)
                         }
-                        placeholder="New York"
+                        placeholder="Kathmandu"
                         className="h-12"
                         required
                       />
@@ -434,7 +445,7 @@ function CheckoutContent() {
                         onChange={(e) =>
                           handleInputChange("shippingState", e.target.value)
                         }
-                        placeholder="NY"
+                        placeholder="Bagmati"
                         className="h-12"
                         required
                       />
@@ -448,136 +459,16 @@ function CheckoutContent() {
                         onChange={(e) =>
                           handleInputChange("shippingZip", e.target.value)
                         }
-                        placeholder="10001"
+                        placeholder="44600"
                         className="h-12"
                         required
                       />
                     </div>
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Delivery Instructions
-                    </label>
-                    <textarea
-                      value={form.deliveryInstructions}
-                      onChange={(e) =>
-                        handleInputChange(
-                          "deliveryInstructions",
-                          e.target.value
-                        )
-                      }
-                      placeholder="Leave at front door, ring doorbell, call upon arrival, etc."
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                      rows={3}
-                    />
-                  </div>
                 </CardContent>
               </Card>
 
-              {/* Delivery & Shipping Options */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50">
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Truck className="h-6 w-6 text-green-600" />
-                    Delivery & Shipping Options
-                  </CardTitle>
-                  <CardDescription className="text-base">
-                    Choose your preferred delivery options
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6 p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Preferred Delivery Date
-                      </label>
-                      <Input
-                        type="date"
-                        value={form.deliveryDate}
-                        onChange={(e) =>
-                          handleInputChange("deliveryDate", e.target.value)
-                        }
-                        min={new Date().toISOString().split("T")[0]}
-                        className="h-12"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Delivery Time Window
-                      </label>
-                      <select
-                        value={form.deliveryTime}
-                        onChange={(e) =>
-                          handleInputChange("deliveryTime", e.target.value)
-                        }
-                        className="w-full h-12 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="anytime">Anytime (9AM - 8PM)</option>
-                        <option value="morning">Morning (9AM - 12PM)</option>
-                        <option value="afternoon">
-                          Afternoon (12PM - 5PM)
-                        </option>
-                        <option value="evening">Evening (5PM - 8PM)</option>
-                      </select>
-                    </div>
-                  </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center space-x-3">
-                        <Checkbox
-                          id="priorityShipping"
-                          checked={form.priorityShipping}
-                          onCheckedChange={(checked) =>
-                            handleInputChange("priorityShipping", checked)
-                          }
-                        />
-                        <div>
-                          <label
-                            htmlFor="priorityShipping"
-                            className="font-semibold text-gray-900"
-                          >
-                            Priority Shipping
-                          </label>
-                          <p className="text-sm text-gray-600">
-                            Get your order 1-2 days faster
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-semibold text-blue-600">
-                        +$15.99
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center space-x-3">
-                        <Checkbox
-                          id="insuranceOption"
-                          checked={form.insuranceOption}
-                          onCheckedChange={(checked) =>
-                            handleInputChange("insuranceOption", checked)
-                          }
-                        />
-                        <div>
-                          <label
-                            htmlFor="insuranceOption"
-                            className="font-semibold text-gray-900"
-                          >
-                            Shipping Insurance
-                          </label>
-                          <p className="text-sm text-gray-600">
-                            Protect your order against loss or damage
-                          </p>
-                        </div>
-                      </div>
-                      <span className="font-semibold text-blue-600">
-                        +${(subtotal * 0.02).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
 
               {/* Billing Information */}
               <Card>
@@ -633,19 +524,6 @@ function CheckoutContent() {
                         />
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Address Line 2 (Optional)
-                        </label>
-                        <Input
-                          value={form.billingAddress2}
-                          onChange={(e) =>
-                            handleInputChange("billingAddress2", e.target.value)
-                          }
-                          placeholder="Apartment, suite, unit, building, floor, etc."
-                        />
-                      </div>
-
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -693,273 +571,95 @@ function CheckoutContent() {
               </Card>
 
               {/* Payment Information */}
+              {/* Payment Information */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <CreditCard className="h-5 w-5" />
-                    Payment Information
+                    Payment Method
                   </CardTitle>
                   <CardDescription>
-                    Your payment details are secure and encrypted
+                    Select your preferred payment method
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Cardholder Name
-                    </label>
-                    <Input
-                      value={form.cardName}
-                      onChange={(e) =>
-                        handleInputChange("cardName", e.target.value)
-                      }
-                      placeholder="John Doe"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Card Number
-                    </label>
-                    <Input
-                      value={form.cardNumber}
-                      onChange={(e) =>
-                        handleInputChange("cardNumber", e.target.value)
-                      }
-                      placeholder="1234 5678 9012 3456"
-                      required
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
+                  <RadioGroup
+                    value={form.paymentMethod}
+                    onValueChange={(value) =>
+                      handleInputChange("paymentMethod", value)
+                    }
+                    className="grid grid-cols-1 gap-4"
+                  >
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Expiry Date
-                      </label>
-                      <Input
-                        value={form.expiryDate}
-                        onChange={(e) =>
-                          handleInputChange("expiryDate", e.target.value)
-                        }
-                        placeholder="MM/YY"
-                        required
+                      <RadioGroupItem
+                        value="esewa"
+                        id="esewa"
+                        className="peer sr-only"
                       />
+                      <Label
+                        htmlFor="esewa"
+                        className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-green-500 peer-data-[state=checked]:bg-green-50 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded bg-green-500 flex items-center justify-center text-white font-bold text-xs">
+                            eSewa
+                          </div>
+                          <div className="space-y-1">
+                            <div className="font-semibold">eSewa Mobile Wallet</div>
+                            <div className="text-xs text-gray-500">Pay with eSewa</div>
+                          </div>
+                        </div>
+                      </Label>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        CVV
-                      </label>
-                      <Input
-                        value={form.cvv}
-                        onChange={(e) =>
-                          handleInputChange("cvv", e.target.value)
-                        }
-                        placeholder="123"
-                        required
-                      />
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
-                    <Lock className="h-4 w-4" />
-                    <span>
-                      Your payment information is encrypted and secure
-                    </span>
-                  </div>
+                    <div>
+                      <RadioGroupItem
+                        value="khalti"
+                        id="khalti"
+                        className="peer sr-only"
+                      />
+                      <Label
+                        htmlFor="khalti"
+                        className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-purple-500 peer-data-[state=checked]:bg-purple-50 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded bg-purple-700 flex items-center justify-center text-white font-bold text-xs">
+                            Khalti
+                          </div>
+                          <div className="space-y-1">
+                            <div className="font-semibold">Khalti Digital Wallet</div>
+                            <div className="text-xs text-gray-500">Pay with Khalti</div>
+                          </div>
+                        </div>
+                      </Label>
+                    </div>
+
+                    <div>
+                      <RadioGroupItem
+                        value="cod"
+                        id="cod"
+                        className="peer sr-only"
+                      />
+                      <Label
+                        htmlFor="cod"
+                        className="flex items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-blue-500 peer-data-[state=checked]:bg-blue-50 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded bg-gray-500 flex items-center justify-center text-white font-bold text-xs">
+                            COD
+                          </div>
+                          <div className="space-y-1">
+                            <div className="font-semibold">Cash on Delivery</div>
+                            <div className="text-xs text-gray-500">Pay when you receive</div>
+                          </div>
+                        </div>
+                      </Label>
+                    </div>
+                  </RadioGroup>
                 </CardContent>
               </Card>
 
-              {/* Gift & Special Options */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Gift className="h-6 w-6 text-purple-600" />
-                    Gift & Special Options
-                  </CardTitle>
-                  <CardDescription className="text-base">
-                    Make your order extra special
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6 p-6">
-                  <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="isGift"
-                        checked={form.isGift}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("isGift", checked)
-                        }
-                      />
-                      <div>
-                        <label
-                          htmlFor="isGift"
-                          className="font-semibold text-gray-900"
-                        >
-                          This is a gift
-                        </label>
-                        <p className="text-sm text-gray-600">
-                          Hide prices and add gift receipt
-                        </p>
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="giftWrap"
-                        checked={form.giftWrap}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("giftWrap", checked)
-                        }
-                      />
-                      <div>
-                        <label
-                          htmlFor="giftWrap"
-                          className="font-semibold text-gray-900"
-                        >
-                          Premium Gift Wrapping
-                        </label>
-                        <p className="text-sm text-gray-600">
-                          Beautiful wrapping with ribbon and card
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-semibold text-purple-600">
-                      +$4.99
-                    </span>
-                  </div>
-
-                  {(form.isGift || form.giftWrap) && (
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Gift Message
-                      </label>
-                      <textarea
-                        value={form.giftMessage}
-                        onChange={(e) =>
-                          handleInputChange("giftMessage", e.target.value)
-                        }
-                        placeholder="Write a personal message for the recipient..."
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
-                        rows={3}
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Special Requests
-                    </label>
-                    <textarea
-                      value={form.specialRequests}
-                      onChange={(e) =>
-                        handleInputChange("specialRequests", e.target.value)
-                      }
-                      placeholder="Any special requests or notes for your order..."
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                      rows={3}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Communication Preferences */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="bg-gradient-to-r from-indigo-50 to-blue-50">
-                  <CardTitle className="text-xl">
-                    Communication Preferences
-                  </CardTitle>
-                  <CardDescription className="text-base">
-                    Stay updated and save on future orders
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 p-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="smsUpdates"
-                        checked={form.smsUpdates}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("smsUpdates", checked)
-                        }
-                      />
-                      <label
-                        htmlFor="smsUpdates"
-                        className="font-medium text-gray-900"
-                      >
-                        SMS order updates and delivery notifications
-                      </label>
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="marketingEmails"
-                        checked={form.marketingEmails}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("marketingEmails", checked)
-                        }
-                      />
-                      <label
-                        htmlFor="marketingEmails"
-                        className="font-medium text-gray-900"
-                      >
-                        Promotional emails about new products and exclusive
-                        offers
-                      </label>
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="newsletterSubscription"
-                        checked={form.newsletterSubscription}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("newsletterSubscription", checked)
-                        }
-                      />
-                      <label
-                        htmlFor="newsletterSubscription"
-                        className="font-medium text-gray-900"
-                      >
-                        Weekly newsletter with tips, trends, and special deals
-                      </label>
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                      <Checkbox
-                        id="birthdayOffers"
-                        checked={form.birthdayOffers}
-                        onCheckedChange={(checked) =>
-                          handleInputChange("birthdayOffers", checked)
-                        }
-                      />
-                      <label
-                        htmlFor="birthdayOffers"
-                        className="font-medium text-gray-900"
-                      >
-                        Birthday offers and special discounts
-                      </label>
-                    </div>
-
-                    {form.birthdayOffers && (
-                      <div className="ml-6">
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Birthday Date
-                        </label>
-                        <Input
-                          type="date"
-                          value={form.birthdayDate}
-                          onChange={(e) =>
-                            handleInputChange("birthdayDate", e.target.value)
-                          }
-                          className="h-12 max-w-xs"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
 
               <Button
                 type="submit"
@@ -973,7 +673,7 @@ function CheckoutContent() {
                     Processing Your Order...
                   </>
                 ) : (
-                  `Complete Secure Order - $${total.toFixed(2)}`
+                  `Pay NPR ${total.toFixed(2)}`
                 )}
               </Button>
             </form>
@@ -1010,7 +710,7 @@ function CheckoutContent() {
                         </p>
                       </div>
                       <p className="font-bold text-lg">
-                        $
+                        NPR{" "}
                         {(
                           Number.parseFloat(item.product.price.toString()) *
                           item.quantity
@@ -1027,7 +727,7 @@ function CheckoutContent() {
                   <div className="flex justify-between text-base">
                     <span>Subtotal</span>
                     <span className="font-semibold">
-                      ${subtotal.toFixed(2)}
+                      NPR {subtotal.toFixed(2)}
                     </span>
                   </div>
 
@@ -1035,48 +735,21 @@ function CheckoutContent() {
                     <div className="flex justify-between text-base">
                       <span>Standard Shipping</span>
                       <span className="font-semibold">
-                        ${baseShipping.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-
-                  {form.priorityShipping && (
-                    <div className="flex justify-between text-base text-blue-600">
-                      <span>Priority Shipping</span>
-                      <span className="font-semibold">
-                        +${priorityShippingCost.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-
-                  {form.giftWrap && (
-                    <div className="flex justify-between text-base text-purple-600">
-                      <span>Gift Wrapping</span>
-                      <span className="font-semibold">
-                        +${giftWrapCost.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
-
-                  {form.insuranceOption && (
-                    <div className="flex justify-between text-base text-green-600">
-                      <span>Shipping Insurance</span>
-                      <span className="font-semibold">
-                        +${insuranceCost.toFixed(2)}
+                        NPR {baseShipping.toFixed(2)}
                       </span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-base">
                     <span>Tax</span>
-                    <span className="font-semibold">${tax.toFixed(2)}</span>
+                    <span className="font-semibold">NPR {tax.toFixed(2)}</span>
                   </div>
 
                   <Separator />
 
                   <div className="flex justify-between text-xl font-bold">
                     <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>NPR {total.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -1088,7 +761,7 @@ function CheckoutContent() {
                         Free Standard Shipping!
                       </span>
                     </div>
-                    <p className="mt-1">You saved $9.99 on shipping</p>
+                    <p className="mt-1">You saved NPR 9.99 on shipping</p>
                   </div>
                 )}
 

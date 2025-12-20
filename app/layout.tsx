@@ -7,6 +7,8 @@ import CategoryNav from "@/components/CategoryNav";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
 
+import CartProvider from "@/components/CartProvider";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -33,6 +35,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <CartProvider />
         <Header />
         <CategoryNav />
         <Breadcrumb />

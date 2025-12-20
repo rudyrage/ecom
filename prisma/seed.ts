@@ -28,10 +28,10 @@ async function main() {
       price: 1199.0,
       originalPrice: 1299.0,
       category: "Electronics",
-      image: "https://m.media-amazon.com/images/I/616mZZm8-7L._AC_SL1000_.jpg",
+      image: "https://images.unsplash.com/photo-1696446701796-da61225697cc?w=800&q=80",
       images: [
-        "https://m.media-amazon.com/images/I/51aQDNOAr5L.jpg",
-        "https://m.media-amazon.com/images/I/61idlljS-OL._AC_SL1000_.jpg",
+        "https://images.unsplash.com/photo-1696446701796-da61225697cc?w=800&q=80",
+        "https://images.unsplash.com/photo-1695048180490-096d8b61f880?w=800&q=80",
       ],
       rating: 5,
       reviews: 3200,
@@ -494,9 +494,9 @@ async function main() {
       originalPrice: 99.99,
       category: "Health & Beauty",
       image:
-        "https://cdn.pixabay.com/photo/2017/03/08/20/04/toothbrush-2127681_960_720.jpg",
+        "https://images.unsplash.com/photo-1559599101-f09722fb2948?w=500&h=500&fit=crop",
       images: [
-        "https://cdn.pixabay.com/photo/2017/03/08/20/04/toothbrush-2127681_960_720.jpg",
+        "https://images.unsplash.com/photo-1559599101-f09722fb2948?w=500&h=500&fit=crop",
       ],
       rating: 4.7,
       reviews: 520,

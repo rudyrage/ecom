@@ -10,7 +10,6 @@ export default async function HomePage() {
 
   return (
     <div className="bg-gray-50">
-      {/* Hero Section */}
       <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white">
         <div className="max-w-6xl mx-auto px-4 py-16 text-center">
           <h1 className="text-4xl md:text-6xl font-bold mb-4">
@@ -30,7 +29,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured Products */}
       <section className="max-w-6xl mx-auto p-6">
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-2">

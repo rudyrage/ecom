@@ -106,7 +106,7 @@ export const useCartStore = create<CartState>()(
           }));
 
           const response = await fetch("/api/cart", {
-            method: "POST",
+            method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ productId, quantity }),
           });
