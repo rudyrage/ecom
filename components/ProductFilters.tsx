@@ -100,9 +100,8 @@ export default function ProductFilters() {
 
       {/* Filter Panel */}
       <div
-        className={`${
-          isOpen ? "block" : "hidden"
-        } md:block fixed md:relative top-0 left-0 right-0 bottom-0 md:top-auto md:left-auto md:right-auto md:bottom-auto bg-white md:bg-transparent border-0 md:border-0 shadow-none md:shadow-none p-0 md:p-0 z-[101] md:z-auto overflow-y-auto md:overflow-visible`}
+        className={`${isOpen ? "block" : "hidden"
+          } md:block fixed md:relative top-0 left-0 right-0 bottom-0 md:top-auto md:left-auto md:right-auto md:bottom-auto bg-white md:bg-transparent border-0 md:border-0 shadow-none md:shadow-none p-0 md:p-0 z-[101] md:z-auto overflow-y-auto md:overflow-visible`}
       >
         <div className="h-full md:h-auto bg-white md:bg-transparent p-6 md:p-0">
           <div className="flex items-center justify-between mb-6 md:hidden">
@@ -170,7 +169,7 @@ export default function ProductFilters() {
             {/* Price Range */}
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-3">
-                Price Range: ${priceRange[0]} - ${priceRange[1]}
+                Price Range: NRS {priceRange[0]} - NRS {priceRange[1]}
               </label>
               <div className="p-4 rounded-lg border border-gray-200">
                 <Slider
@@ -194,11 +193,10 @@ export default function ProductFilters() {
                   <button
                     key={rating}
                     onClick={() => handleRatingChange(rating)}
-                    className={`p-2 rounded-md transition-all duration-200 ${
-                      (filters.minRating || 0) >= rating
+                    className={`p-2 rounded-md transition-all duration-200 ${(filters.minRating || 0) >= rating
                         ? "text-yellow-500 bg-yellow-50 shadow-sm"
                         : "text-gray-400 hover:text-yellow-500 hover:bg-yellow-50"
-                    }`}
+                      }`}
                   >
                     <Star className="h-5 w-5 fill-current" />
                   </button>

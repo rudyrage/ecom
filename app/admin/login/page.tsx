@@ -40,16 +40,16 @@ export default function AdminLogin() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950">
-            <Card className="w-full max-w-md shadow-xl dark:bg-gray-900 dark:border-gray-800">
+        <div className="min-h-screen flex items-center justify-center bg-gray-100">
+            <Card className="w-full max-w-md shadow-xl bg-white border-gray-200">
                 <CardHeader className="space-y-1 text-center">
                     <div className="flex justify-center mb-4">
-                        <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                            <Lock className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                        <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                            <Lock className="h-6 w-6 text-blue-600" />
                         </div>
                     </div>
-                    <CardTitle className="text-2xl font-bold dark:text-white">Admin Access</CardTitle>
-                    <CardDescription className="dark:text-gray-400">Enter your password to continue</CardDescription>
+                    <CardTitle className="text-2xl font-bold text-gray-900">Admin Access</CardTitle>
+                    <CardDescription className="text-gray-500">Enter your password to continue</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleLogin} className="space-y-4">

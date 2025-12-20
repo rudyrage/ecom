@@ -11,11 +11,11 @@ interface SearchResultsProps {
   isLoading?: boolean;
 }
 
-const SearchResults: React.FC<SearchResultsProps> = ({ 
-  products, 
-  isVisible, 
-  onClose, 
-  isLoading = false 
+const SearchResults: React.FC<SearchResultsProps> = ({
+  products,
+  isVisible,
+  onClose,
+  isLoading = false
 }) => {
   if (!isVisible) return null;
 
@@ -58,7 +58,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
             <div className="flex-1 min-w-0">
               <h4 className="font-medium text-sm truncate">{product.name}</h4>
               <p className="text-muted-foreground text-xs">{product.category}</p>
-              <p className="font-semibold text-sm">${product.price.toFixed(2)}</p>
+              <p className="font-semibold text-sm">NRS {product.price.toFixed(2)}</p>
             </div>
           </Link>
         ))}

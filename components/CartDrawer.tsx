@@ -176,7 +176,7 @@ export default function CartDrawer() {
               <div className="space-y-2">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal ({getTotalItems()} items)</span>
-                  <span>${getTotalPrice().toFixed(2)}</span>
+                  <span>NRS {getTotalPrice().toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Shipping</span>
@@ -186,7 +186,7 @@ export default function CartDrawer() {
                   <div className="flex justify-between items-center text-xl font-bold text-foreground">
                     <span>Total</span>
                     <span className="text-primary">
-                      ${getTotalPrice().toFixed(2)}
+                      NRS {getTotalPrice().toFixed(2)}
                     </span>
                   </div>
                 </div>

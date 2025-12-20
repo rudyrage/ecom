@@ -663,19 +663,26 @@ function CheckoutContent() {
 
               <Button
                 type="submit"
-                className="w-full h-14 text-lg font-semibold"
                 size="lg"
                 disabled={isLoading}
+                className="
+                  w-full h-14 text-lg font-semibold
+                  bg-green-600 text-white
+                  hover:bg-green-700
+                  disabled:bg-green-400 disabled:text-white
+                  flex items-center justify-center
+                "
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin text-white" />
                     Processing Your Order...
                   </>
                 ) : (
-                  `Pay NPR ${total.toFixed(2)}`
+                  `Pay NRS ${total.toFixed(2)}`
                 )}
               </Button>
+
             </form>
           </div>
 
@@ -710,7 +717,7 @@ function CheckoutContent() {
                         </p>
                       </div>
                       <p className="font-bold text-lg">
-                        NPR{" "}
+                        NRS{" "}
                         {(
                           Number.parseFloat(item.product.price.toString()) *
                           item.quantity
@@ -727,7 +734,7 @@ function CheckoutContent() {
                   <div className="flex justify-between text-base">
                     <span>Subtotal</span>
                     <span className="font-semibold">
-                      NPR {subtotal.toFixed(2)}
+                      NRS {subtotal.toFixed(2)}
                     </span>
                   </div>
 
@@ -735,21 +742,21 @@ function CheckoutContent() {
                     <div className="flex justify-between text-base">
                       <span>Standard Shipping</span>
                       <span className="font-semibold">
-                        NPR {baseShipping.toFixed(2)}
+                        NRS {baseShipping.toFixed(2)}
                       </span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-base">
                     <span>Tax</span>
-                    <span className="font-semibold">NPR {tax.toFixed(2)}</span>
+                    <span className="font-semibold">NRS {tax.toFixed(2)}</span>
                   </div>
 
                   <Separator />
 
                   <div className="flex justify-between text-xl font-bold">
                     <span>Total</span>
-                    <span>NPR {total.toFixed(2)}</span>
+                    <span>NRS {total.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -761,7 +768,7 @@ function CheckoutContent() {
                         Free Standard Shipping!
                       </span>
                     </div>
-                    <p className="mt-1">You saved NPR 9.99 on shipping</p>
+                    <p className="mt-1">You saved NRS 9.99 on shipping</p>
                   </div>
                 )}
 

@@ -67,13 +67,13 @@ export default function ProductCard({
       <div className="mt-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-blue-600">
-            ${product.price?.toString() || "0.00"}
+            NRS {product.price?.toString() || "0.00"}
+            {product.originalPrice && (
+              <span className="ml-2 text-sm text-gray-500 line-through">
+                NRS {product.originalPrice.toString()}
+              </span>
+            )}
           </span>
-          {product.originalPrice && (
-            <span className="text-sm text-gray-500 line-through">
-              ${product.originalPrice.toString()}
-            </span>
-          )}
         </div>
 
         <Button
