@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
         }
 
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+        const appUrl = req.nextUrl.origin;
         const returnUrl = `${appUrl}/api/payment/callback/khalti`;
         const websiteUrl = appUrl;
 

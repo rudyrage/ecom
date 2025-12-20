@@ -21,10 +21,11 @@ export async function POST(req: NextRequest) {
         // Esewa configuration
         const merchantCode = process.env.ESEWA_MERCHANT_CODE || "EPAYTEST";
         const secretKey = process.env.ESEWA_SECRET_KEY || "8gBm/:&EnhH.1/q";
-        // Use request origin for dynamic URL handling (works in production/preview/localhost)
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
-        const successUrl = process.env.ESEWA_SUCCESS_URL || `${appUrl}/api/payment/callback/esewa`;
-        const failureUrl = process.env.ESEWA_FAILURE_URL || `${appUrl}/checkout/failed?reason=esewa_failed`;
+
+        // Strictly use request origin logic as requested
+        const appUrl = req.nextUrl.origin;
+        const successUrl = `${appUrl}/api/payment/callback/esewa`;
+        const failureUrl = `${appUrl}/checkout/failed?reason=esewa_failed`;
         const esewaUrl = process.env.ESEWA_FORM_URL || "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
 
         // Amount formatting (must be string)
