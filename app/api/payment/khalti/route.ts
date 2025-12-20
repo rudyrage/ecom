@@ -31,8 +31,9 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
         }
 
-        const returnUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/payment/callback/khalti`;
-        const websiteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+        const returnUrl = `${appUrl}/api/payment/callback/khalti`;
+        const websiteUrl = appUrl;
 
         // Amount in Paisa (Rupees * 100)
         const amountInPaisa = Math.round(Number(order.total) * 100);
