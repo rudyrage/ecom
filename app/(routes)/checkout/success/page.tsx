@@ -9,18 +9,18 @@ export default function CheckoutSuccessPage({
     searchParams: { orderId: string };
 }) {
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-            <Card className="max-w-md w-full text-center shadow-xl">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-4">
+            <Card className="max-w-md w-full text-center shadow-xl dark:bg-gray-900 dark:border-gray-800">
                 <CardHeader>
-                    <div className="mx-auto h-20 w-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                        <CheckCircle className="h-10 w-10 text-green-600" />
+                    <div className="mx-auto h-20 w-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mb-4">
+                        <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
                     </div>
-                    <CardTitle className="text-2xl font-bold text-gray-900">
+                    <CardTitle className="text-2xl font-bold text-gray-900 dark:text-white">
                         Order Confirmed!
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <p className="text-gray-600">
+                    <p className="text-gray-600 dark:text-gray-400">
                         Thank you for your purchase. Your order has been successfully placed.
                     </p>
 

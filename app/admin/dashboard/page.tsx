@@ -29,18 +29,18 @@ export default async function AdminDashboard() {
     });
 
     return (
-        <div className="min-h-screen bg-gray-50 p-8">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-8">
             <div className="max-w-7xl mx-auto space-y-6">
                 <div className="flex justify-between items-center">
-                    <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-                    <div className="text-sm text-gray-500">
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">
                         Total Orders: {orders.length}
                     </div>
                 </div>
 
-                <Card>
+                <Card className="dark:bg-gray-900 dark:border-gray-800">
                     <CardHeader>
-                        <CardTitle>Recent Orders</CardTitle>
+                        <CardTitle className="dark:text-white">Recent Orders</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Table>

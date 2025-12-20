@@ -246,11 +246,11 @@ export default function ReportsPage() {
   `;
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-5xl mx-auto space-y-12">
                 <div className="text-center">
-                    <h1 className="text-4xl font-extrabold text-gray-900">Software Engineering Reports</h1>
-                    <p className="mt-4 text-xl text-gray-600">
+                    <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white">Software Engineering Reports</h1>
+                    <p className="mt-4 text-xl text-gray-600 dark:text-gray-300">
                         System documentation and architectural diagrams
                     </p>
                 </div>

@@ -78,10 +78,10 @@ const MermaidDiagram = ({ code, id, title }: MermaidDiagramProps) => {
     };
 
     return (
-        <div className="border rounded-lg p-6 bg-white shadow-sm my-8">
-            <div className="flex justify-between items-center mb-4 border-b pb-4">
-                <h3 className="text-xl font-bold">{title}</h3>
-                <Button onClick={handleDownload} variant="outline" size="sm">
+        <div className="border rounded-lg p-6 bg-white dark:bg-gray-800 shadow-sm my-8">
+            <div className="flex justify-between items-center mb-4 border-b dark:border-gray-700 pb-4">
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{title}</h3>
+                <Button onClick={handleDownload} variant="outline" size="sm" className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700">
                     <Download className="mr-2 h-4 w-4" />
                     Download PNG
                 </Button>
